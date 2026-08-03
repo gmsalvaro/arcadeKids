@@ -153,6 +153,11 @@
           <span class="score-val" id="mem-pr" style="color:var(--c3)">0/8</span>
         </div>
       </div>
+      <div id="mem-level" style="display:flex;gap:8px;justify-content:center;margin-bottom:20px;">
+        <button class="btn btn-outline btn-sm" style="border-color:var(--c2);color:var(--c2)" onclick="memInit(6)">6 Pares</button>
+        <button class="btn btn-accent btn-sm" style="background:var(--c2)" onclick="memInit(8)">8 Pares</button>
+        <button class="btn btn-outline btn-sm" style="border-color:var(--c2);color:var(--c2)" onclick="memInit(10)">10 Pares</button>
+      </div>
       <div class="mem-grid" id="mem-grid"></div>
       <div class="mem-footer" id="mem-footer" style="display:none">
         <button class="btn btn-accent btn-sm" style="background:var(--c2)" onclick="memInit()">

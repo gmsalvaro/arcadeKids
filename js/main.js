@@ -208,13 +208,28 @@ function tttRender(){
   }).join('');
 }
 
-/* ══════════════════════════════════════════════
-   MEMÓRIA
-══════════════════════════════════════════════ */
-var EMOJIS=['\uD83E\uDD8A','\uD83D\uDC38','\uD83D\uDC3B','\uD83E\uDD81','\uD83D\uDC3C','\uD83E\uDD84','\uD83D\uDC2C','\uD83E\uDD8B'];
-var memCards=[],memSel=[],memMv=0,memLk=false;
-function memMake(){return EMOJIS.concat(EMOJIS).map(function(e,i){return{id:i,emoji:e,up:false,matched:false};}).sort(function(){return Math.random()-.5;});}
-function memInit(){memCards=memMake();memSel=[];memMv=0;memLk=false;document.getElementById('mem-footer').style.display='none';memRender();}
+var ALL_EMOJIS=['🦊','🐸','🐻','🦁','🐼','🦄','🐬','🦋','🐶','🐱','🐭','🐰','🐙','🐢','🦖','🐍','🍎','🍌','🍉','🍓','🍔','🍕'];
+var memCards=[],memSel=[],memMv=0,memLk=false,curEmojis=[];
+window.memPairs=8;
+function memMake(pairs){
+  curEmojis = ALL_EMOJIS.sort(function(){return Math.random()-.5;}).slice(0,pairs);
+  return curEmojis.concat(curEmojis).map(function(e,i){return{id:i,emoji:e,up:false,matched:false};}).sort(function(){return Math.random()-.5;});
+}
+function memInit(p){
+  var pairs = p || window.memPairs || 8;
+  window.memPairs = pairs;
+  memCards=memMake(pairs);
+  memSel=[];memMv=0;memLk=false;
+  document.getElementById('mem-footer').style.display='none';
+  var lvls = document.getElementById('mem-level');
+  if(lvls) {
+    lvls.innerHTML = 
+      '<button class="btn btn-' + (pairs===6?'accent':'outline') + ' btn-sm" style="' + (pairs===6?'background:var(--c2)':'border-color:var(--c2);color:var(--c2)') + '" onclick="memInit(6)">6 Pares</button>' +
+      '<button class="btn btn-' + (pairs===8?'accent':'outline') + ' btn-sm" style="' + (pairs===8?'background:var(--c2)':'border-color:var(--c2);color:var(--c2)') + '" onclick="memInit(8)">8 Pares</button>' +
+      '<button class="btn btn-' + (pairs===10?'accent':'outline') + ' btn-sm" style="' + (pairs===10?'background:var(--c2)':'border-color:var(--c2);color:var(--c2)') + '" onclick="memInit(10)">10 Pares</button>';
+  }
+  memRender();
+}
 function memFlip(id){
   if(memLk)return;
   var c=memCards.find(function(x){return x.id===id;});
@@ -232,7 +247,7 @@ function memFlip(id){
 function memRender(){
   var pairs=memCards.filter(function(c){return c.matched;}).length/2;
   document.getElementById('mem-mv').textContent=memMv;
-  document.getElementById('mem-pr').textContent=pairs+'/'+EMOJIS.length;
+  document.getElementById('mem-pr').textContent=pairs+'/'+window.memPairs;
   document.getElementById('mem-grid').innerHTML=memCards.map(function(c){
     return '<button class="mem-card'+(c.up||c.matched?' flipped':'')+(c.matched?' matched':'')+'" onclick="memFlip('+c.id+')">'+
       (c.up||c.matched?c.emoji:'<div class="mem-back"></div>')+'</button>';
@@ -293,20 +308,44 @@ window.addEventListener('keydown',function(e){if(!snD.running)return;var map={Ar
 /* ══════════════════════════════════════════════
    QUIZ
 ══════════════════════════════════════════════ */
-var QS=[
-  {q:'Qual é a capital do Brasil?',opts:['São Paulo','Brasília','Rio de Janeiro','Salvador'],ans:1},
-  {q:'Quanto é 7 × 8?',opts:['54','56','58','52'],ans:1},
-  {q:'Qual animal é o mais rápido do mundo?',opts:['Leão','Guepardo','Cavalo','Águia'],ans:1},
+var ALL_QS=[
+  {q:'Qual é a cor do sol?',opts:['Verde','Amarelo','Azul','Vermelho'],ans:1},
+  {q:'Quanto é 5 + 3?',opts:['7','8','9','6'],ans:1},
+  {q:'Qual animal faz "Miau"?',opts:['Cachorro','Vaca','Gato','Ovelha'],ans:2},
+  {q:'Quanto é 10 - 4?',opts:['5','6','7','4'],ans:1},
+  {q:'O que a abelha produz?',opts:['Leite','Mel','Ovo','Lã'],ans:1},
   {q:'De que cor é o céu num dia ensolarado?',opts:['Verde','Amarelo','Azul','Roxo'],ans:2},
-  {q:'Quanto é 12 + 25?',opts:['36','37','38','35'],ans:1},
-  {q:'Qual é o maior planeta do sistema solar?',opts:['Terra','Saturno','Júpiter','Netuno'],ans:2},
-  {q:'Quantos lados tem um triângulo?',opts:['2','3','4','5'],ans:1},
-  {q:'Qual desses animais bota ovos?',opts:['Cachorro','Gato','Galinha','Coelho'],ans:2},
-  {q:'Misturando azul e amarelo se forma…',opts:['Roxo','Laranja','Verde','Rosa'],ans:2},
-  {q:'Em que continente fica o Brasil?',opts:['Europa','América do Sul','África','Ásia'],ans:1}
+  {q:'Quanto é 2 + 2?',opts:['3','4','5','6'],ans:1},
+  {q:'Qual animal tem uma tromba longa?',opts:['Leão','Elefante','Girafa','Urso'],ans:1},
+  {q:'Quanto é 8 - 3?',opts:['4','5','6','3'],ans:1},
+  {q:'O que a vaca nos dá para beber?',opts:['Suco','Água','Leite','Refrigerante'],ans:2},
+  {q:'Qual é a cor de uma maçã madura?',opts:['Azul','Roxa','Vermelha','Preta'],ans:2},
+  {q:'Quanto é 6 + 4?',opts:['9','10','11','12'],ans:1},
+  {q:'Qual animal pula e tem uma bolsa no corpo?',opts:['Canguru','Sapo','Coelho','Macaco'],ans:0},
+  {q:'Quanto é 9 - 2?',opts:['6','7','8','5'],ans:1},
+  {q:'Em qual planeta nós moramos?',opts:['Marte','Terra','Júpiter','Vênus'],ans:1},
+  {q:'Qual animal é o rei da selva?',opts:['Tigre','Elefante','Leão','Gorila'],ans:2},
+  {q:'Quanto é 7 + 2?',opts:['8','9','10','11'],ans:1},
+  {q:'O que usamos para escrever no quadro negro?',opts:['Lápis','Caneta','Giz','Pincel'],ans:2},
+  {q:'Quanto é 5 - 5?',opts:['1','0','2','5'],ans:1},
+  {q:'Quantas patas tem um cachorro?',opts:['2','3','4','5'],ans:2},
+  {q:'Qual a cor das folhas das árvores saudáveis?',opts:['Azul','Amarelo','Vermelho','Verde'],ans:3},
+  {q:'Quanto é 1 + 8?',opts:['8','9','10','7'],ans:1},
+  {q:'O que costuma iluminar a nossa noite no céu?',opts:['O Sol','A Lua','As Nuvens','O Arco-íris'],ans:1},
+  {q:'Quanto é 10 - 5?',opts:['4','5','6','7'],ans:1},
+  {q:'Onde os peixes vivem?',opts:['Na terra','No ar','Na água','No fogo'],ans:2},
+  {q:'Qual é a cor de uma banana madura?',opts:['Amarela','Azul','Roxa','Rosa'],ans:0},
+  {q:'Quanto é 3 + 3?',opts:['5','6','7','8'],ans:1},
+  {q:'Qual é o som que o cachorro faz?',opts:['Miau','Au au','Piu piu','Muuu'],ans:1},
+  {q:'Quanto é 8 - 1?',opts:['6','7','8','9'],ans:1},
+  {q:'Qual fruta é verde por fora e vermelha por dentro?',opts:['Banana','Melancia','Maçã','Laranja'],ans:1}
 ];
+var QS=[];
 var qIdx=0,qSc=0,qCh=null,qDone=false;
-function quizInit(){qIdx=0;qSc=0;qCh=null;qDone=false;quizRender();}
+function quizInit(){
+  QS = ALL_QS.sort(function(){return Math.random() - 0.5}).slice(0, 10);
+  qIdx=0;qSc=0;qCh=null;qDone=false;quizRender();
+}
 function quizPick(i){if(qCh!==null)return;qCh=i;if(i===QS[qIdx].ans)qSc++;quizRender();setTimeout(function(){if(qIdx+1>=QS.length){qDone=true;quizRender();return;}qIdx++;qCh=null;quizRender();},900);}
 function quizRender(){
   var el=document.getElementById('quiz-content');
@@ -346,9 +385,10 @@ var WH_AN=['\uD83D\uDC39','\uD83D\uDC2D','\uD83E\uDD8E','\uD83D\uDC38','\uD83E\u
 var whHoles=Array(9).fill(false),whSc=0,whTm=30,whRun=false,whBest=0;
 function stopWhack(){if(whackTimerId)clearInterval(whackTimerId);if(whackMoleId)clearInterval(whackMoleId);whackTimerId=null;whackMoleId=null;whRun=false;}
 function whackInit(){whHoles=Array(9).fill(false);whSc=0;whTm=30;whRun=false;whackRender();}
-function whackStart(){
-  stopWhack();whHoles=Array(9).fill(false);whSc=0;whTm=30;whRun=true;whackRender();
-  whackTimerId=setInterval(function(){whTm--;if(whTm<=0){whTm=0;stopWhack();whHoles=Array(9).fill(false);whRun=false;whackRender();}else{var t=document.getElementById('wh-tm');if(t){t.textContent=whTm+'s';t.style.color=whTm<=10?'var(--c1)':'var(--c5)';}var tb=document.getElementById('wh-tbox');if(tb)tb.style.borderColor=whTm<=10?'rgba(192,57,43,0.3)':'rgba(180,83,9,0.3)';}},1000);
+function whackStart(t){
+  if(!t) t=30;
+  stopWhack();whHoles=Array(9).fill(false);whSc=0;whTm=t;whRun=true;whackRender();
+  whackTimerId=setInterval(function(){whTm--;if(whTm<=0){whTm=0;stopWhack();whHoles=Array(9).fill(false);whRun=false;whackRender();}else{var tEl=document.getElementById('wh-tm');if(tEl){tEl.textContent=whTm+'s';tEl.style.color=whTm<=10?'var(--c1)':'var(--c5)';}var tb=document.getElementById('wh-tbox');if(tb)tb.style.borderColor=whTm<=10?'rgba(192,57,43,0.3)':'rgba(180,83,9,0.3)';}},1000);
   whackMoleId=setInterval(function(){var n=Array(9).fill(false);[0,1,2,3,4,5,6,7,8].sort(function(){return Math.random()-.5;}).slice(0,Math.floor(Math.random()*3)+1).forEach(function(i){n[i]=true;});whHoles=n;whGridRender();},650);
 }
 function whackHit(i){if(!whRun||!whHoles[i])return;whSc++;if(whSc>whBest){whBest=whSc;document.getElementById('wh-bst').textContent=whBest;}whHoles[i]=false;document.getElementById('wh-sc').textContent=whSc;whGridRender();}
@@ -368,8 +408,14 @@ function whackRender(){
   var footer=document.getElementById('whack-footer');
   if(!whRun){
     footer.style.display='flex';
-    var statusTxt=whTm===0?'<span style="font-size:13px;font-weight:600;color:var(--tx2)">'+whSc+' '+(whSc===1?'bicho capturado':'bichos capturados')+'</span>':'';
-    footer.innerHTML=statusTxt+'<button class="btn btn-accent btn-sm" style="background:var(--c5)" onclick="whackStart()"><svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><path d="M2 1l9 5-9 5V1z"/></svg>'+(whTm===0?'Jogar Novamente':'Iniciar Jogo')+'</button>';
+    var statusTxt=whTm===0?'<div style="font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:8px;">'+whSc+' '+(whSc===1?'bicho capturado':'bichos capturados')+'</div>':'';
+    footer.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;width:100%">' + statusTxt + 
+      '<div style="font-size:12px;color:var(--tx2);margin-bottom:8px">Escolha o tempo da partida:</div>' +
+      '<div style="display:flex;gap:8px;justify-content:center">' +
+      '<button class="btn btn-outline btn-sm" style="border-color:var(--c5);color:var(--c5)" onclick="whackStart(15)">15s</button>' +
+      '<button class="btn btn-accent btn-sm" style="background:var(--c5)" onclick="whackStart(30)">30s</button>' +
+      '<button class="btn btn-outline btn-sm" style="border-color:var(--c5);color:var(--c5)" onclick="whackStart(60)">60s</button>' +
+      '</div></div>';
   }else{footer.style.display='none';}
 }
 
